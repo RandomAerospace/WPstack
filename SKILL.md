@@ -1,24 +1,61 @@
 ---
-name: ecadcheck
-description: "ECADcheck runs GEO-10 Elec-mech-assy in PROJECT_DIVE/Hardware. Use to check or sync KiCad STEP exports for SolidWorks, propagate PDB/BMS changes through the stack and hull, or retry deferred links. Exclude PCB design edits, ERC/DRC and unrelated CAD exports."
-user-invocable: true
+name: ideate
+description: "Turn a text idea, sketch, photo or screenshot into a researched concept and a scaled A3 concept-sheet PDF (views, dimensions, balloons, parts, checks, open points) for approval before CAD. Use for \"ideate\", \"conceptualise\", \"concept for\", \"layout sheet\". Not for finished CAD."
 ---
-# ECADcheck
 
-Run one GEO-10 sync per invocation. The existing Elec-mech-assy routine runs at 08:00 and 20:00 Asia/Singapore. Leave scheduling unchanged. For audit-only requests, inspect and report without publishing or writing status. For tests use only the supplied isolated fixture.
+# ideate
 
-## Establish the baseline
-- Resolve PROJECT_DIVE/Hardware through Backplane project_list and verify the root. Work in that project. If ambiguous, stop before writing. Read applicable AGENTS.md, pinned KiStack kicad-export and bundled solidcraft-cad skills completely. Check local sync notes, concurrent workers and .backplane/step-sync-status.json. Keep a single writer.
-- Never edit PCB designs or schematics, overwrite native SolidWorks files, or upload anything. Use an isolated SolidCraft session away from the person's viewer. Defer locked or actively edited files and dependent updates. Check project locks on other machines too. Never clear uncertain locks. Retry pending work next run even if source hashes match.
-- Scan saved boards, local 3D models and STEP exports under Electrical/Schematics. Exclude backups, historical studies and vendor references from export targets. Resolve actual model paths and assembly links, including external dependencies. Hash inputs and outputs with SHA-256. Compare to the last successful baseline and inspect link state and timestamps. Treat missing history as unknown. Reuse verified current exports and skip unchanged files.
+Input: words, an image, or both. Output: one drawn concept the person can approve or change, as a PDF. Stop there: no CAD, orders or requirement changes until they approve, because a sheet is far cheaper to redo than a model.
 
-## Refresh in dependency order
-1. Stage stale exports with Backplane's selected kicad-cli pcb export step. Check supported flags and existing export settings. Preserve origin, mm units, orientation and component inclusion. Locate PDB.step and battery_bms.step in their respective board mech folders and UREX_PDB.step in Mechanical/CAD/ELECTRONICS_HULL/mech. Verify source mapping from links before exporting. Avoid duplicate copies.
-2. Refresh affected linked part STEP files first, including the battery pack and Pi adaptor when applicable. Compare geometry to avoid replacing equivalent exports. Mirror relative paths in staging and ensure saved links resolve to canonical files after publication.
-3. Refresh only changed links in PDB_Battery_Stack.sc, then 00_ELECTRONICS_HULL.sc. Save each changed assembly and export its matching sibling .step. Check for stale sibling exports independently. Preserve the 500 mm hull, battery beneath electronics, straight connectors, hierarchy, transforms, visibility and user edits. Flag conflicts without repositioning parts. Independent changes may proceed using last good locked dependencies if clearly reported as partial.
+## 1. Read the input
 
-## Validate and publish
-- Compare staged and prior geometry, board outlines, mounting holes, connectors, body changes, envelopes, link targets, feature errors, missing models and open surfaces. Check for hidden boards, placeholder plates and simplified models. Document existing limitations. Hold affected outputs on broken links, unexplained geometry changes, new missing models or open surfaces, or failed checks.
-- Compare clearances in mm for spacers, terminals, BMS to PDB, battery to electronics, XT90 to aft insert and J5 plug/wire access. Distinguish bounding-box warnings from solid interference. Identify unmodelled mating and service space. Report fit risks without changing placement.
-- Before replacement recheck hashes and locks. Back up originals under a unique timestamp in .backplane/step-sync-rollback/. Publish validated dependency groups with recoverable replacements. Reopen in isolation and verify final links and matching exports. Roll back failed groups without overwriting intervening edits.
-- Atomically update .backplane/step-sync-status.json preserving existing schema, last good hashes and pending dependencies. Record Singapore start/end time, duration, input/output hashes, outcomes, validation limits and fit deltas. Never mark deferred inputs as published. Report updated, unchanged, deferred, failed and pending items, backup location and fit changes. Use absolute project paths in reports.
+- Text: pull out the function, location, named parts and limits.
+- Image: open it and list what it shows, the dimensions written on it, and what you are inferring. Take scale only from a written dimension or a part of known size; otherwise call sizes guesses. A sketch shows intent, so keep its arrangement unless it cannot work, and say so if you change it.
+- Ask first only if different answers would give a different concept and the files cannot settle it. Otherwise assume, and list the assumption for the person to correct.
+
+## 2. Ground it in the real project
+
+Run independent lookups together.
+
+- Read the project notes, requirements, earlier drawings and any handover for the area. Copy an existing sheet's style and numbering if there is one.
+- Measure the space and its neighbours from the current CAD instead of estimating. Check that the file is the current version: in exported assemblies the positions can be out of date.
+- Look up bought parts on the maker's page or datasheet: size, thread, rating, mating part, and the clearance to fit and remove it. Keep the links.
+
+Skills to load when the concept needs them:
+
+| Need | Skill |
+|---|---|
+| Measure or section `.sc`, STEP or STL; model the part after approval | `solidcraft-cad` |
+| Existing `.FCStd` files | `freecad` |
+| Flat or bent sheet parts | `sendcutsend` |
+| Board size, connectors or part choice | `kicad-pcb`, `kicad-bom` |
+
+Work read-only. Do not open another design over the one in the person's CAD window; use `viewer_render` or measure a copy.
+
+## 3. Ideate
+
+- Think through two or three genuinely different arrangements. Pick one using the constraints that matter here: sealing, access, assembly order, cable path, strength, mass and balance, cost.
+- Draw the pick. Give each rejected option one line saying why, on the sheet or in the reply. Draw options side by side only if the person asks for options or the choice is really theirs.
+- Follow the idea through: how it is fitted and removed, where every cable goes, what it hits, what fails first. Say what it changes in other subsystems.
+- Do the few hand calculations that could kill the concept, and label them as estimates.
+
+## 4. Draw the sheet
+
+Read `references/drawing.md` for the helpers and a minimal example. Name the output `<TOPIC>_LAYOUT_1` and put it in the project's drawings folder, or `Drawings/` if there is none. Never overwrite an approved sheet: raise the revision for changes to the same concept, and use a new number for a different one.
+
+A sheet has:
+
+- two to five views, only those that explain the concept: usually a section, a cross-section and a view from above, then a route or wiring diagram if it matters
+- real geometry to scale, with the scale in each view title and surroundings dashed
+- only the dimensions that drive the concept, and numbered balloons matching the parts list
+- a notes column: PARTS, WHY this arrangement, CHECKS, OPEN POINTS
+- a title block with the date, the revision and PRELIMINARY
+
+Mark values as proposed, measured or from a datasheet. For an idea that is not a physical object, use the same sheet with block diagrams in place of sections.
+
+## 5. Check and deliver
+
+1. Fix every `CHECK:` line the script prints, or confirm in the image that it is harmless.
+2. Open the PNG and look: covered titles, labels on dimensions, parts drawn through each other, views that disagree. Fix and render again until clean.
+3. Show the PDF, and the PNG as a preview. Reply briefly with the concept, the main risks, and at most three questions that would change it, ending with whether to go on to CAD. Link the sources.
+4. Follow the project's own rules on logging. If the person asks for changes, edit the sheet script and raise the revision.
