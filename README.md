@@ -4,7 +4,7 @@ Engineering Skills that i have made from on going projects
 | Skill | What it does |
 |---|---|
 | [ideate](ideate/SKILL.md) | Turns an idea, sketch or photo into a researched concept and a scaled A3 concept sheet, for approval before CAD |
-| [ecadcheck](ecadcheck/SKILL.md) | Syncs KiCad STEP exports into the mechanical assemblies (written for PROJECT_DIVE) |
+| [ecadcheck](ecadcheck/SKILL.md) | Checks the parts on a KiCad board, gets missing footprints and 3D models in a fixed sourcing order, and files and logs datasheets |
 
 ## Install
 
@@ -51,3 +51,20 @@ The reply that came with it, shortened:
 > 3. Are you happy with this layout? If so, I'll model the pod, brackets and shell cut-out, then check the fit in the 500 mm assembly.
 
 A reply such as "100 Mbit is fine, surface use only, go ahead" approves the layout and moves on to CAD.
+
+## How to use ecadcheck
+
+Point it at a KiCad project or a part number:
+
+> ecadcheck the boards that changed since the last run
+
+> ecadcheck: get the footprint and 3D model for LMR51430YDDCR
+
+It looks for each part's files in this order, and stops at the first match that agrees with the datasheet:
+
+1. KiCad's own libraries
+2. SamacSys / Component Search Engine
+3. The manufacturer's product page
+4. EasyEDA / LCSC
+
+It then files datasheets by category for the parts KiCad's libraries don't cover, logs where everything came from, and lists anything you need to download yourself.
