@@ -1,2 +1,53 @@
 # WPs_Engineering_Skills
 Engineering Skills that i have made from on going projects
+
+| Skill | What it does |
+|---|---|
+| [ideate](ideate/SKILL.md) | Turns an idea, sketch or photo into a researched concept and a scaled A3 concept sheet, for approval before CAD |
+| [ecadcheck](ecadcheck/SKILL.md) | Syncs KiCad STEP exports into the mechanical assemblies (written for PROJECT_DIVE) |
+
+## Install
+
+Copy the skill's whole folder into your agent's skills folder. For Claude Code that is `~/.claude/skills/`, giving `~/.claude/skills/ideate/SKILL.md`.
+
+`ideate` also needs Perl (included with Git for Windows) and Edge or Chrome to draw the sheet.
+
+## How to use ideate
+
+1. **Ask for a concept.** Describe it in words, attach a sketch, photo or screenshot, or do both. Say what it must do, where it goes, and any parts you have already chosen.
+2. **Review the sheet.** You get a scaled A3 PDF with a PNG preview, plus a short reply with the concept, the main risks and up to three questions.
+3. **Answer the questions or ask for changes.** The sheet is redrawn as a new revision.
+4. **Approve it.** No CAD is made until you do.
+
+### Example: aft service panel for an underwater vehicle
+
+An example request:
+
+> ideate a service panel at the aft of the vehicle with a power switch and an Ethernet connector
+
+The sheet:
+
+![A3 concept sheet of the aft service panel with section, top, cable route and wiring views, a parts list, checks and open points](docs/ideate-example.png)
+
+The reply that came with it, shortened:
+
+> I've drawn a first concept for the aft panel as a scaled A3 layout sheet. I haven't made any CAD, because your project notes say to approve the layout first. All dimensions are proposals.
+>
+> **Concept**
+> - **Location:** top of bay B5, the empty 153 mm section between the aft vertical thruster and the tail cone.
+> - **Sealed pod:** the bay floods, so a bare plate in the shell would let water reach the back of the switch and connector. Both mount on the lid of a small aluminium pod (100 × 70 mm), reached through an 84 × 44 mm slot in the shell.
+> - **Switch:** the Blue Robotics M10 rotary, clockwise for on. It is rated 5 A, so it can't carry battery current. It would replace the reed switch on J7 of the battery board.
+> - **Ethernet:** the Blue Trail Cobalt 8-pin (COB-1180). The panel sits 37 mm below the skin so the connector's blanking plug stays about 2 mm under it.
+> - **Cable to the hull:** one 8-core cable runs past the left side of the thruster to a second Cobalt connector on the aft end cap. It carries Ethernet, the switch and a leak probe.
+>
+> **Watch out for**
+> - **Weight aft:** the pod is about 0.11 kg heavy in water and sits 0.51 m behind the tube centre. It needs about 0.12 L of foam nearby.
+> - **Tight fits:** the 8 mm cable has only a 12 mm gap beside the thruster. The 2 mm plug clearance could be off by 3 mm, so check both with real parts.
+> - **End cap:** the cable needs another hole there. The modelled 3 mm cap was already flagged as too thin.
+>
+> **Questions for you**
+> 1. Is 100 Mbit Ethernet enough? I assumed yes, which keeps it to one cable. Gigabit needs all four pairs, so the switch and leak probe would need a second cable and another hull hole.
+> 2. Will Ethernet only be used on the bench or at the surface? I assumed so. A tether plugged in while diving would stick out of the slot and need strain relief.
+> 3. Are you happy with this layout? If so, I'll model the pod, brackets and shell cut-out, then check the fit in the 500 mm assembly.
+
+A reply such as "100 Mbit is fine, surface use only, go ahead" approves the layout and moves on to CAD.
