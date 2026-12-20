@@ -30,6 +30,24 @@ For unknown sizes filter rings by chart ranges and actual physical fit. Rank up 
 ## Verification
 Source is [Parker ORD 5700, copyright 2007](https://www.espint.com/pdfs/content/products/ORD_5700_parker_O-Ring_handbook_1.pdf), tables 9-1/9-2 (pdf_page one-based), charts 4-2, 4-3, 4-6, 5-2a, 5-4 on PDF pages 89, 98, 101, 136, 145. Check relevant drawing and footnotes before recommending. Compare with [Parker handbook](https://www.parker.com/Literature/O-Ring%20Division%20Literature/ORD%205700.pdf) and supplier data before release. Report conflicts and unavailable evidence. Scope is standard shrinkage sizes only.
 
-For rectangular glands screen squeeze % at extremes as 100 × (1 - Lmax/CSmin) through 100 × (1 - Lmin/CSmax) using installed section after stretch correction. Report free-section estimates separately if correction unknown. For ID stretch bound 100 × (seat OD/free ID - 1) using opposite tolerance limits. Check maximum fill using swollen torus volume pi²/4 × (ID+CS) × CS² divided by minimum available cavity volume accounting for radii and backups. Include thermal effects once. Check extrusion against pressure, loaded gap and hardness, compatibility, assembly and surface finish. Use case-specific limits with sources. Do not apply rectangular formulas to crush or boss.
+### Calculator
+Run `scripts/seal_check.py` from this skill folder for every rectangular gland check (face, static radial, recip, rotary). Do not redo its arithmetic by hand. It needs Python 3.8+ and no packages. If Python, the script or either CSV is missing, follow [INSTALL.md](INSTALL.md).
 
-Return one compact table of dimensions, limits, worst margins and source. Identify unresolved checks. Cross-check supported static cases with [Parker selector](https://corpapps.parker.com/eselectors/en/) using identical inputs. Record differences. Recommend measured gland inspection and a guarded hydrostatic leak test on a rated fixture against approved pressure, hold time, cycle and leakage requirements. Calculations alone cannot qualify a seal.
+```powershell
+python scripts/seal_check.py --use faceLiquid --ring 2-041 --L 1.27:1.37 --G 2.57:2.72 --seat 76.11 `
+  --pressure 4.5 --gap 0.05 --hardness 70 --material nitrile --housing aluminium --temp 5:40 --swell=0:5
+```
+
+Lengths in mm (`--units in` for inches), pressure in bar, ranges LOW:HIGH. `--help` lists every option. Read the drawing for inputs first, ask the user for whatever the `NEED` lines name, then rerun. Never invent an input to clear a `NEED`; the numbers in this example are not defaults.
+
+- `--L` assembled depth including any face gap. `--seat` diameter under the ring ID (non-round groove: inner perimeter / pi). `--seat-od` groove OD for a face seal with internal pressure.
+- `--gap` worst loaded gap including housing breathing: diametral for radial seals, separation for flanges. `--pressure` highest differential, proof test included.
+- `--offset` worst radial offset of the parts. `--backup-width` total backup width. `--id-pm` supplier tolerance for a HOLD ring.
+
+It covers minimum and maximum squeeze, stretch and section loss, gland fill, extrusion gap, thermal expansion, swell and worst-case tolerances. Each line prints its limit and handbook page. Exit 0 PASS, 1 FAIL, 2 BLOCKED, 3 REVIEW (something marginal or missing). Report REVIEW as unresolved, never as a pass. Parker's faceGas grooves are narrow and can overfill at worst-case tolerances; report it and check with Parker rather than hiding it.
+
+Without Python, hand screen squeeze % as 100 x (1 - L/CS) at opposite tolerance limits, ID stretch % as 100 x (seat/ID - 1), and fill as ring volume pi^2/4 x (ID+CS) x CS^2 over the smallest cavity volume. Label the result a hand estimate.
+
+Crush and boss print dimensions only; never apply rectangular formulas to them. Chemical compatibility, compression set, surface finish, assembly and housing strength stay manual checks.
+
+Return one compact table of dimensions, limits, worst margins and source. Identify unresolved checks. Cross-check static cases before release with [Parker selector](https://corpapps.parker.com/eselectors/en/) using identical inputs. Record differences. Recommend measured gland inspection and a guarded hydrostatic leak test on a rated fixture against approved pressure, hold time, cycle and leakage requirements. Calculations alone cannot qualify a seal.

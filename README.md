@@ -13,6 +13,8 @@ Copy the skill's whole folder into your agent's skills folder. For Claude Code t
 
 `ideate` also needs Perl (included with Git for Windows) and Edge or Chrome to draw the sheet.
 
+`seal` needs Python 3.8 or newer for its calculator, with no extra packages. See [its install notes](seal/INSTALL.md).
+
 ## How to use ideate
 
 1. **Ask for a concept.** Describe it in words, attach a sketch, photo or screenshot, or do both. Say what it must do, where it goes, and any parts you have already chosen.
@@ -90,6 +92,23 @@ To choose or check a seal, describe the joint:
 > seal: check the O-ring on this end cap. 45 m of water outside, static, 6061 housing, drawing attached
 
 It asks for anything missing, such as pressure, temperature, material or motion. You then get a table of dimensions, limits, worst-case margins and sources, plus the checks still open.
+
+The numbers come from a calculator you can also run yourself, from inside the `seal` folder (lengths in mm, pressure in bar):
+
+```powershell
+python scripts/seal_check.py --use faceLiquid --ring 2-041 --L 1.27:1.37 --G 2.57:2.72 --seat 76.11 --pressure 4.5 --gap 0.05 --hardness 70 --material nitrile --housing aluminium --temp 5:40 --swell=0:5
+```
+
+It checks worst-case squeeze, stretch, gland fill and extrusion gap, including temperature and swell, and ends with one result:
+
+| Result | Meaning |
+|---|---|
+| PASS | Every check it covers is within limits |
+| REVIEW | Something is marginal or an input is missing. Not a pass |
+| FAIL | A limit is broken |
+| BLOCKED | It cannot calculate, for example because the ring size is not in the tables |
+
+The example above gives REVIEW, because its worst-case squeeze and gland fill are slightly over the targets.
 
 - **Seal types:** flange face (liquid or gas), static piston or rod, sliding hydraulic piston or rod, rotating shaft, triangular crush, and straight-thread boss (ring sizes only).
 - **Data:** `rings.csv` and `glands.csv` hold dimensions from the Parker O-Ring Handbook (ORD 5700, 2007), for standard-shrinkage sizes only. Check them against the current handbook and your supplier's data before manufacture.
