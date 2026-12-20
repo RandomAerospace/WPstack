@@ -1,4 +1,4 @@
-# WPs_Engineering_Skills
+# WPstack
 Engineering Skills that i have made from on going projects
 
 | Skill | What it does |
