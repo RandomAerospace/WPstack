@@ -5,6 +5,7 @@ Engineering Skills that i have made from on going projects
 |---|---|
 | [ideate](ideate/SKILL.md) | Turns an idea, sketch or photo into a researched concept and a scaled A3 concept sheet, for approval before CAD |
 | [ecadcheck](ecadcheck/SKILL.md) | Checks the parts on a KiCad board, gets missing footprints and 3D models in a fixed sourcing order, and files and logs datasheets |
+| [seal](seal/SKILL.md) | Sizes Parker O-rings, picks glands and checks tolerances for flange, piston, rod, shaft, crush and boss seals |
 
 ## Install
 
@@ -68,3 +69,28 @@ It looks for each part's files in this order, and stops at the first match that 
 4. EasyEDA / LCSC
 
 It then files datasheets by category for the parts KiCad's libraries don't cover, logs where everything came from, and lists anything you need to download yourself.
+
+## How to use seal
+
+For a quick lookup, name the ring and the type of seal:
+
+> seal: gland for a 2-214 O-ring in a flange face, liquid
+
+| 2-214, flange face, liquid | inch | mm |
+|---|---|---|
+| Ring inside diameter | 0.984 ± 0.010 | 24.99 ± 0.25 |
+| Ring section | 0.139 ± 0.004 | 3.53 ± 0.10 |
+| Gland depth | 0.101 to 0.107 | 2.57 to 2.72 |
+| Groove width | 0.177 to 0.187 | 4.50 to 4.75 |
+| Groove radius | 0.010 to 0.025 | 0.25 to 0.64 |
+| Squeeze, before stretch correction | 20.7% to 29.4% | |
+
+To choose or check a seal, describe the joint:
+
+> seal: check the O-ring on this end cap. 45 m of water outside, static, 6061 housing, drawing attached
+
+It asks for anything missing, such as pressure, temperature, material or motion. You then get a table of dimensions, limits, worst-case margins and sources, plus the checks still open.
+
+- **Seal types:** flange face (liquid or gas), static piston or rod, sliding hydraulic piston or rod, rotating shaft, triangular crush, and straight-thread boss (ring sizes only).
+- **Data:** `rings.csv` and `glands.csv` hold dimensions from the Parker O-Ring Handbook (ORD 5700, 2007), for standard-shrinkage sizes only. Check them against the current handbook and your supplier's data before manufacture.
+- **Testing:** a calculation does not qualify a seal. Measure the gland and do a hydrostatic leak test.
