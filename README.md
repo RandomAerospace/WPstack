@@ -6,6 +6,7 @@ Engineering Skills that i have made from on going projects
 | [ideate](ideate/SKILL.md) | Turns an idea, sketch or photo into a researched concept and a scaled A3 concept sheet, for approval before CAD |
 | [ecadcheck](ecadcheck/SKILL.md) | Checks the parts on a KiCad board, gets missing footprints and 3D models in a fixed sourcing order, and files and logs datasheets |
 | [seal](seal/SKILL.md) | Sizes Parker O-rings, picks glands and checks tolerances for flange, piston, rod, shaft, crush and boss seals |
+| [fea](fea/SKILL.md) | Runs a stress analysis from hand calculation through mesh approval and convergence to a results page |
 
 ## Install
 
@@ -113,3 +114,13 @@ The example above gives REVIEW, because its worst-case squeeze and gland fill ar
 - **Seal types:** flange face (liquid or gas), static piston or rod, sliding hydraulic piston or rod, rotating shaft, triangular crush, and straight-thread boss (ring sizes only).
 - **Data:** `rings.csv` and `glands.csv` hold dimensions from the Parker O-Ring Handbook (ORD 5700, 2007), for standard-shrinkage sizes only. Check them against the current handbook and your supplier's data before manufacture.
 - **Testing:** a calculation does not qualify a seal. Measure the gland and do a hydrostatic leak test.
+
+## How to use fea
+
+Point it at a part and a load:
+
+> fea: does this bracket yield at 1,300 N?
+
+It works the numbers by hand, builds three meshes, and stops for you to approve them. Then it solves, checks that the stress has settled between the two finest meshes, and writes a report with the answer first. Until you approve the mesh, every result is marked as a trial.
+
+It is a method, not a solver. You need your own solver and meshing setup; the details in it are written for Ansys.
