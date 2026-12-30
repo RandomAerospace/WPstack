@@ -29,7 +29,7 @@ Use the project's own solver and meshing scripts if it has them; read their inst
    - Show the user the meshes, ask them to compact the conversation (`/compact` in Claude Code) before approving, and stop. You cannot compact it yourself. On a trial run, carry on.
 4. **Solve**, in the background. A tightened bolt does not scale with load: raise the load in steps.
    - **Do not sit idle past the prompt cache lifetime**, or the whole conversation is paid for again. With a 1 hour cache, start a 50-minute background timer beside each solve and wait on both. If the timer ends first, start another and end the turn with one line. When the solve ends, stop the timer.
-5. **Convergence.** Pass is under 3% change between the two finest meshes. For a place that fails:
+5. **Convergence.** Pass is under 3% change between the two finest meshes, with no zig-zag. A zig-zag is a value that changes direction (up then down, or down then up) with both steps over 1%: the small last change may be chance. Add a finer fourth mesh and judge the last three. For a place that fails:
    - no radius in the CAD, or a hole rim: mark "sharp corner: do not use" and read the stress a stated distance away
    - next to a support: check whether the support causes it
    - otherwise refine there. At the node limit, solve the same model again with fine elements only at those places. Fix the list of places before solving.
